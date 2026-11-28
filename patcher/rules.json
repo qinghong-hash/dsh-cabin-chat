@@ -1,0 +1,176 @@
+{
+  "说明": "小屋世界补丁器规则。每条规则 = 在某个脚本里找一段特征串，把我们的代码插进去。锚点找不到就跳过并记一笔，绝不硬塞。",
+  "version": 1,
+  "rules": [
+    {
+      "id": "chat.global.attach",
+      "file": "main.gd",
+      "marker": "chat.setup(\"user://qingxi-chat.json\")",
+      "why": "把聊天面板挂到全局，任何场景都能按 E 打开",
+      "anchor": "func _ready() -> void:",
+      "insert_after_anchor": true,
+      "snippet": "\tprocess_priority = 100\n\t_attach_global_chat_deferred()\n\tget_tree().set_meta(\"main_game\", self)\n"
+    },
+    {
+      "id": "chat.global.func",
+      "file": "main.gd",
+      "marker": "func _attach_global_chat_deferred",
+      "why": "延迟挂载聊天节点",
+      "anchor": "func _attach_global_chat_deferred",
+      "skip_if_present": true,
+      "snippet": "func _attach_global_chat_deferred() -> void:\n\tcall_deferred(\"_attach_global_chat\")\n\nfunc _attach_global_chat() -> void:\n\tif get_tree().has_meta(\"qingxi_chat\"): return\n\tvar script := load(\"res://qingxi-live/village-center/local_chat.gd\")\n\tif script == null: return\n\tvar chat = script.new()\n\tchat.name = \"QingxiChat\"\n\tadd_child(chat)\n\tget_tree().set_meta(\"qingxi_chat\", chat)\n\tchat.setup(\"user://qingxi-chat.json\")\n"
+    },
+    {
+      "id": "char.moodtag",
+      "file": "entities/character.gd",
+      "marker": "func _refresh_mood_tag",
+      "why": "头顶显示心情 + 情绪值",
+      "anchor": "func _remember() -> void:",
+      "insert_before_anchor": true,
+      "snippet": "var mood_tag: Label = null\n\nfunc _ensure_mood_tag() -> void:\n\tif mood_tag != null: return\n\tmood_tag = Label.new()\n\tmood_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER\n\tmood_tag.add_theme_font_size_override(\"font_size\", 10)\n\tmood_tag.add_theme_color_override(\"font_color\", Color(\"fff6e0\"))\n\tmood_tag.add_theme_color_override(\"font_outline_color\", Color(\"2a2230\"))\n\tmood_tag.add_theme_constant_override(\"outline_size\", 3)\n\tmood_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE\n\tmood_tag.size = Vector2(140, 16)\n\tmood_tag.position = Vector2(-70, -84)\n\tadd_child(mood_tag)\n\nfunc _refresh_mood_tag() -> void:\n\tif key == \"owner\": return\n\t_ensure_mood_tag()\n\tif mood_tag == null: return\n\tvar text := (mood_icon + \" \" + mood_word).strip_edges()\n\tmood_tag.text = text\n\tmood_tag.visible = placed and text != \"\" and not sleeping\n"
+    },
+    {
+      "id": "char.moodtag.call",
+      "file": "entities/character.gd",
+      "marker": "_refresh_mood_tag()",
+      "why": "情绪更新时刷新头顶标签",
+      "anchor": "mood_icon = str(feeling.get(\"icon\", \"\")) if feeling is Dictionary else \"\"",
+      "insert_after_anchor": true,
+      "snippet": "\t_refresh_mood_tag()\n"
+    },
+    {
+      "id": "keys.interact.f",
+      "file": "ui/player_controls.gd",
+      "marker": "KEY_F: open_nearby()",
+      "why": "互动键改 F，把 E 让给聊天",
+      "anchor": "KEY_E: open_nearby()",
+      "replace_anchor": true,
+      "snippet": "KEY_F: open_nearby()"
+    },
+    {
+      "id": "vads.chat.post",
+      "file": "core/vads_link.gd",
+      "marker": "\"chat.post\"",
+      "why": "桥发进来的聊天消息交给聊天面板",
+      "anchor": "\"chat.post\"",
+      "skip_if_present": true,
+      "snippet": "\t\t\"chat.post\":\n\t\t\tvar talk = get_tree().get_meta(\"qingxi_chat\", null)\n\t\t\tif talk != null and talk.has_method(\"receive_remote\"):\n\t\t\t\ttalk.receive_remote(frame)\n\t\t\tsend_result(frame, {\"ok\": true})\n"
+    },
+    {
+      "id": "bridge.gift",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "async function answerGift",
+      "why": "她按心情收/拒玩家的礼物，并写成事件",
+      "anchor": "  await host.start();",
+      "where": "before",
+      "snippetFile": "bridge-gift.js"
+    },
+    {
+      "id": "bridge.emotion",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "const EMO_FILE",
+      "why": "情绪值：衰减、加分、离线结算",
+      "anchor": "  await host.start();",
+      "where": "after",
+      "snippetFile": "bridge-emotion.js"
+    },
+    {
+      "id": "bridge.timer",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "decorateMood",
+      "why": "定时器里挂头顶情绪显示和玩设施加分",
+      "anchor": "  const timer = setInterval(() => { sendWeather(); for(const r of residents.values())r.publish();",
+      "replaceWithFile": "bridge-timer.js"
+    },
+    {
+      "id": "bridge.tools",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "cabin_gift:",
+      "why": "送礼工具",
+      "anchor": "  const TOOLS = {",
+      "where": "after",
+      "snippetFile": "bridge-tools.js"
+    },
+    {
+      "id": "bridge.chat.tool",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "cabin_chat_post:",
+      "why": "把聊天消息发进游戏群聊",
+      "anchor": "  const TOOLS = {",
+      "where": "after",
+      "snippetFile": "bridge-chat-tool.js"
+    },
+    {
+      "id": "bridge.chatarchive",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "不写死游戏项目名",
+      "why": "聊天记录路径自动发现（别人装的游戏名可能不同）",
+      "anchor": "  const chatArchive = () => path.join(process.env.APPDATA || '', 'Godot', 'app_userdata', 'Cabin World Public', 'qingxi-chat.json');",
+      "replaceWithFile": "bridge-chatarchive.js"
+    },
+    {
+      "id": "bridge.route",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "/v1/emotion",
+      "why": "情绪值 HTTP 路由",
+      "anchor": "      if (route === 'POST /v1/weather') {",
+      "where": "before",
+      "snippetFile": "bridge-route.js"
+    },
+    {
+      "id": "bridge.follow",
+      "file": "bridge/bridge.mjs",
+      "base": "cabin",
+      "marker": "followGame",
+      "why": "关游戏时桥跟着关",
+      "anchor": "      child.on('error', e => log('启动游戏失败：' + e.message)); if (!owned) child.unref();",
+      "where": "after",
+      "snippetFile": "bridge-follow.js"
+    },
+    {
+      "id": "resident.mood",
+      "file": "bridge/lib/resident.mjs",
+      "base": "cabin",
+      "marker": "moodOverride",
+      "why": "桥能往心情里追加情绪值",
+      "anchor": "      mood: this.view?.life?.mood ? { icon: this.view.life.mood.icon, word: this.view.life.mood.word } : undefined,",
+      "replaceWithFile": "resident-mood-line.js"
+    },
+    {
+      "id": "resident.prop",
+      "file": "bridge/lib/resident.mjs",
+      "base": "cabin",
+      "marker": "moodOverride = null",
+      "why": "moodOverride 字段声明",
+      "anchor": "  // ---- 告诉游戏卡片上显示什么 / presence row",
+      "where": "before",
+      "snippetFile": "resident-prop.js"
+    },
+    {
+      "id": "file.bridge-launcher",
+      "createFile": "start-bridge-silent.vbs",
+      "contentFile": "start-bridge-silent.vbs.txt",
+      "encoding": "utf16le",
+      "why": "后台静默启动桥（双击即可，不弹黑窗口）"
+    }
+  ],
+  "owned_files": [
+    {
+      "path": "qingxi-live/village-center/local_chat.gd",
+      "why": "聊天面板整个是我们重写的，游戏更新后无法安全合并，需要人工/agent 适配",
+      "markers": [
+        "toggle_picker",
+        "send_image_file",
+        "_on_files_dropped",
+        "open_preview"
+      ]
+    }
+  ]
+}
