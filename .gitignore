@@ -1,0 +1,7 @@
+node_modules/
+patcher/state.json
+patcher/last-run.json
+patcher/needs-agent.json
+patcher/snapshots/
+*.log
+.DS_Store
