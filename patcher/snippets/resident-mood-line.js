@@ -1,0 +1,1 @@
+      mood: this.view?.life?.mood ? (this.moodOverride ? this.moodOverride({ icon: this.view.life.mood.icon, word: this.view.life.mood.word }) : { icon: this.view.life.mood.icon, word: this.view.life.mood.word }) : undefined,
