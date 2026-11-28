@@ -1,0 +1,9 @@
+' 小屋世界桥 · 后台静默启动（不弹黑窗口）
+Set fso = CreateObject("Scripting.FileSystemObject")
+Set shell = CreateObject("WScript.Shell")
+base = "{{CABIN}}"
+node = base & "\runtime\node.exe"
+If Not fso.FileExists(node) Then node = "node.exe"
+cmd = Chr(34) & node & Chr(34) & " " & Chr(34) & base & "\bridge\bridge.mjs" & Chr(34) & " --config " & Chr(34) & base & "\bridge\bridge.config.json" & Chr(34)
+shell.CurrentDirectory = base
+shell.Run cmd, 0, False
