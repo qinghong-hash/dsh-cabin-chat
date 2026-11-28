@@ -1,0 +1,50 @@
+{
+    "name":  "dsh-cabin-chat",
+    "version":  "0.1.0",
+    "type":  "module",
+    "main":  "index.js",
+    "description":  "小屋世界（Cabin World）与 DSH 伙伴的聊天通道：游戏里说话她会接话、能发表情、能收送礼、头顶显示心情与情绪值；游戏更新后自动补回改动",
+    "keywords":  [
+                     "dsh",
+                     "dsh-plugin",
+                     "cabin-world",
+                     "小屋世界",
+                     "chat",
+                     "aurabot"
+                 ],
+    "license":  "MIT",
+    "author":  "",
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/qinghong-hash/dsh-cabin-chat.git"
+                   },
+    "homepage":  "https://github.com/qinghong-hash/dsh-cabin-chat#readme",
+    "bugs":  {
+                 "url":  "https://github.com/qinghong-hash/dsh-cabin-chat/issues"
+             },
+    "files":  [
+                  "index.js",
+                  "cordis.patch.yml",
+                  "sticker-names.json",
+                  "patcher/apply.mjs",
+                  "patcher/rules.json",
+                  "patcher/snippets/",
+                  "patcher/README.md",
+                  "README.md",
+                  "LICENSE"
+              ],
+    "engines":  {
+                    "node":  "\u003e=18"
+                },
+    "dsh":  {
+                "bundle":  {
+                               "patch":  "./cordis.patch.yml"
+                           }
+            },
+    "dependencies":  {
+
+                     },
+    "peerDependencies":  {
+                             "@deepseek-ai/dsh-tools":  "\u003e=0.2"
+                         }
+}
