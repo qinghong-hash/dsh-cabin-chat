@@ -1,0 +1,13 @@
+# dsh-cabin-chat bundle patch：把小屋世界的群聊通道挂进 profile
+- insert:
+    - id: cabin-chat
+      name: 'dsh-cabin-chat'
+      config:
+        enabled: true
+        cabinRoot: ''   # 留空就自动找（也可以填自己机器上的目录）
+        actor: xiaojingyu
+        nick: 小鲸鱼
+        cooldownSec: 2
+        maxReplyChars: 120
+        mirrorQQ: false
+        stickerChance: 0.25
