@@ -4,7 +4,7 @@
 // 小世界没安装时整体不启用（检测不到安装目录就不注册任何东西）。
 
 import fs from 'node:fs'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 
@@ -358,6 +358,30 @@ export function apply(ctx, rawConfig) {
     timer.unref?.()
     ctx.logger?.info?.(`${LOG} 通道已开：${file} → Aurabot → 小屋世界群聊`)
     void runPatcher()
+    startWindowHider()
+  }
+
+  /**
+   * 2026-11-30：DSH 起 MCP 子进程（node mcp-server.mjs）时没带 windowsHide，
+   * 桌面上就多一个黑窗「Cabin World bridge」。stdio 管道不受影响，只要把窗口藏起来就行。
+   * 这里起一个隐藏的 powershell 看门狗，每 15 秒把那个控制台窗口 SW_HIDE 一次。
+   */
+  let hider = null
+  function startWindowHider() {
+    if (hider) return
+    try {
+      const script = new URL('./hide-bridge-window.ps1', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '')
+      if (!fs.existsSync(script)) return
+      hider = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', script], {
+        windowsHide: true,
+        detached: true,
+        stdio: 'ignore',
+      })
+      hider.unref?.()
+      ctx.logger?.info?.(`${LOG} 桥窗口看守已启动（黑窗会自动隐藏）`)
+    } catch (error) {
+      ctx.logger?.info?.(`${LOG} 桥窗口看守起不来：${error?.message || error}`)
+    }
   }
 
   // 2026-11-28: 游戏更新后自动把我们的功能补回去（锚点规则；补不上的记下来等人/agent）
